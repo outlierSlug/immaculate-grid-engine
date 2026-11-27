@@ -33,7 +33,8 @@ TARGET_SIZE = (200, 200)
 
 # Brawlers Brawlify's CDN doesn't have an icon for yet - it lagged Cosmo's
 # release by weeks (still a 404 on all three of its icon variants the day he
-# became free to unlock). The fallback is the Brawl Stars wiki's own copy of
+# became free to unlock; his entry was removed 2026-11-26 once Brawlify had
+# it). Empty while every brawler has a Brawlify icon. The fallback is the Brawl Stars wiki's own copy of
 # the brawler's first profile icon ("<Name>1-pfp.png"): the same in-game
 # portrait Brawlify's bordered icons are made from, black border included,
 # just framed slightly tighter and at a larger size - checked side by side
@@ -41,9 +42,9 @@ TARGET_SIZE = (200, 200)
 # wiki's CDN from transcoding the PNG to WebP. Expected to become unnecessary
 # (and safe to remove, along with the downloaded file so the Brawlify copy
 # replaces it) once Brawlify catches up.
-WIKI_FALLBACK_URLS = {
-    "cosmo": "https://static.wikia.nocookie.net/brawlstars/images/7/75/Cosmo1-pfp.png/revision/latest?format=original",
-}
+# Entry format, for the next one:
+#   "cosmo": "https://static.wikia.nocookie.net/brawlstars/images/7/75/Cosmo1-pfp.png/revision/latest?format=original",
+WIKI_FALLBACK_URLS: dict[str, str] = {}
 
 
 def targets() -> list[tuple[str, str]]:

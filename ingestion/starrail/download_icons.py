@@ -28,21 +28,14 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # confirmed by fetching a sample URL directly during this pipeline's recon.
 ICON_BASE_URL = "https://raw.githubusercontent.com/FortOfFans/HSR/main/"
 
-# Characters recent enough that the community mirror hasn't caught up yet -
-# Aventurine • Waveflair isn't even released in-game yet at time of writing,
-# Robin • Summeretto is the newest release. Both are real, confirmed
-# playable characters (not test data), just missing from FortOfFans/HSR -
-# hand-curated fallback to the official wiki's own icon instead. Expected
-# to become unnecessary (and safe to remove) once the mirror updates.
-WIKI_FALLBACK_URLS = {
-    "robin-summeretto": "https://static.wikia.nocookie.net/houkai-star-rail/images/1/18/Character_Robin_%E2%80%A2_Summeretto_Icon.png/",
-    "aventurine-waveflair": "https://static.wikia.nocookie.net/houkai-star-rail/images/f/fc/Character_Aventurine_%E2%80%A2_Waveflair_Icon.png/",
-    # 4.6 (2026-09-28). FortOfFans 404'd on release day; the wiki's copy is
-    # the same 160x160 art every other icon here uses.
-    "pearl": "https://static.wikia.nocookie.net/houkai-star-rail/images/3/3e/Character_Pearl_Icon.png/",
-    # 4.7 (2026-11-11), same reason as Pearl.
-    "aeon-aha": "https://static.wikia.nocookie.net/houkai-star-rail/images/0/09/Character_Aeon_%E2%98%85_Aha_Icon.png/",
-}
+# Characters recent enough that the community mirror hasn't caught up yet:
+# hand-curated fallback to the official wiki's own icon (the same 160x160
+# art every other icon here uses), used only when the mirror 404s. The
+# mirror lagged every release from Robin • Summeretto through Aeon ★ Aha
+# (4.7); all four were swapped to the mirror's copies on 2026-11-26. Empty
+# while the mirror is current. Entry format, for the next one:
+#   "pearl": "https://static.wikia.nocookie.net/houkai-star-rail/images/3/3e/Character_Pearl_Icon.png/",
+WIKI_FALLBACK_URLS: dict[str, str] = {}
 
 REQUEST_DELAY_SECONDS = 0.2
 

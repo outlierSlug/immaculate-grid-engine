@@ -554,7 +554,7 @@ presentation layer over correct-guess history. See `docs/ARCHITECTURE.md`'s
 ## Live content tracker (ongoing)
 What each game's roster is current through, and what is waiting to be
 added or swapped. Update this on every roster pass. Last full pass:
-2026-11-02.
+2026-11-26.
 
 Every addition ships the same way: run that game's pipeline, push, then run
 `backend/load-prod-data.ps1` to upsert the roster into Neon. Never truncate
@@ -572,11 +572,9 @@ Archive, stats and collections.
 **Honkai: Star Rail** (99 entities, current through Version 4.7)
 - [x] Version 4.7: Aeon ★ Aha (5-star Elation Quantum), shipped
       2026-11-11 with affiliations Planarcadia and Masked Fools.
-- [ ] Swap four wiki-fallback icons (Pearl, Robin • Summeretto,
-      Aventurine • Waveflair, Aeon ★ Aha) once the FortOfFans mirror has
-      them. Still missing on 2026-11-11.
-      Remove each from `WIKI_FALLBACK_URLS` in `download_icons.py`, delete
-      its file, and re-run the script.
+- [x] Swapped the four wiki-fallback icons (Pearl, Robin • Summeretto,
+      Aventurine • Waveflair, Aeon ★ Aha) for the FortOfFans mirror's
+      copies on 2026-11-26. `WIKI_FALLBACK_URLS` is empty again.
 - [x] Deleted the old "Planarcardia" tooltip alias in `CategoryChip.tsx`
       on 2026-11-02, after puzzles with the misspelled label left the
       30-day Archive.
@@ -585,10 +583,14 @@ Archive, stats and collections.
 - [x] Add Vince: shipped 2026-11-03, the day he became free. Mythic,
       Damage Dealer, release year 2026, new "Caterpillar" trait. Brawlify
       already had his icon, so no wiki fallback was needed.
-- [ ] Swap Cosmo's wiki-fallback icon: Brawlify has his bordered icon as
-      of 2026-11-03. Delete `output/icons/cosmo.png`, re-run
-      `download_icons.py`, drop his `WIKI_FALLBACK_URLS` entry, and copy
-      the icon to the frontend.
+- [ ] Upcoming: Thunder Frogs (Legendary Artillery, the 109th brawler).
+      Reportedly released 2026-11-19 through a New Brawler event, but
+      BrawlAPI still stopped at Vince on 2026-11-26, so a plain pipeline
+      run won't pick them up yet. The wiki's `Thunder_Frogs1-pfp.png`
+      exists if Brawlify lags. Before adding: confirm the release-year
+      call (event unlock vs. free to all) and their tags.
+- [x] Swapped Cosmo's wiki-fallback icon for Brawlify's on 2026-11-26.
+      `WIKI_FALLBACK_URLS` is empty again.
 - [ ] Re-check skin tags against the wiki's skin galleries each pass:
       new skins appear between brawler releases. Last checked 2026-10-27
       (37 with a Legendary skin after adding Kit, 9 with a Hypercharge
@@ -601,9 +603,8 @@ Archive, stats and collections.
 - [x] Evo Mirror added 2026-11-10 (no targeting and no fixed elixir cost,
       like Mirror), with a stand-in icon: the wiki's card art in a real
       epic-evo frame.
-- [ ] Swap the Evo Giant and Evo Mirror stand-ins once Supercell's CDN
-      serves their `evolutionMedium` icons (both still 404 on
-      2026-11-10). Steps are in `download_icons.py`.
+- [x] Swapped the Evo Giant and Evo Mirror stand-ins for Supercell's own
+      `evolutionMedium` icons on 2026-11-26. No stand-ins remain.
 - [x] Evo Electro Giant and Hero Electro Wizard added 2026-10-06 with
       stand-in icons, swapped for Supercell's own on 2026-10-27. No
       stand-ins remain.
@@ -611,8 +612,9 @@ Archive, stats and collections.
 **All games**
 - [ ] The credits on the Fan Content & Privacy page (`LegalPage.tsx`) no
       longer match the real icon sources: Star Rail's come from the
-      FortOfFans mirror and the wiki, not Enka; some Genshin, Brawl Stars
-      and Star Rail icons come from the wikis.
+      FortOfFans mirror, not Enka, and some Genshin icons come from the
+      wiki. (Star Rail and Brawl Stars use no wiki icons as of
+      2026-11-26.)
 
 ## Phase 9 — Real-time head-to-head (~2-3 weeks)
 Deliberately after a deployed, polished single-player game exists —
