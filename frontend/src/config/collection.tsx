@@ -146,7 +146,33 @@ export const COLLECTION_TEXT = {
   page: {
     title: 'Collection',
     progressLabel: 'Collected',
+    // Under the progress bar: duplicates past max copies, totalled per item
+    // across the whole collection (each tile's detail modal lists its own).
+    // Shown as item icons only; this names the group for screen readers.
+    spareCopiesLabel: 'Spare copies',
     filters: { all: 'All', collected: 'Collected', missing: 'Not Collected' },
+    sort: {
+      label: 'Sort by',
+      options: {
+        rarity: 'Rarity',
+        name: 'Name',
+        date: 'Date collected',
+        copies: 'Copies',
+        release: 'Release date',
+      },
+      // Brawl Stars only records a release year, so its option says so.
+      releaseYearOption: 'Release year',
+      // [default order, flipped order] per option. The order button shows
+      // only an arrow; these are its tooltip and accessible name.
+      orders: {
+        rarity: ['Highest first', 'Lowest first'],
+        name: ['A to Z', 'Z to A'],
+        date: ['Newest first', 'Oldest first'],
+        copies: ['Most first', 'Fewest first'],
+        release: ['Newest first', 'Oldest first'],
+      },
+      orderButton: (current: string, next: string) => `Order: ${current}. Switch to ${next}`,
+    },
     loading: 'Loading your collection...',
     loadError: (message: string) => `Failed to load your collection: ${message}`,
     // Paragraphs of the (i) info modal next to the page title.

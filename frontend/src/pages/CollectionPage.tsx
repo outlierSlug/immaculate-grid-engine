@@ -3,7 +3,13 @@ import { Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { fetchCollection, fetchItems } from '../api/client';
 import { GAMES, isValidGameId, type GameId } from '../config/games';
-import { COLLECTION_COPIES, COLLECTION_COPY_ITEMS, COLLECTION_TEXT, copiesLevel } from '../config/collection';
+import {
+  COLLECTION_COPIES,
+  COLLECTION_COPY_ITEMS,
+  COLLECTION_TEXT,
+  copiesLevel,
+  type CopyItem,
+} from '../config/collection';
 import { longDateLabel } from '../utils/dateIso';
 import { categoryIcon } from '../components/CategoryChip';
 import type { CollectionEntry, GridItem } from '../types/puzzle';
@@ -13,7 +19,8 @@ import HelpButton from '../components/HelpButton';
 import HelpModal from '../components/HelpModal';
 import NotFoundPage from './NotFoundPage';
 
-// Highest rarity first - the tile grid's sort order.
+// Each game's rarities, highest first - what the Rarity sort (and every
+// other sort's tie-break) ranks by.
 const RARITY_ORDER: Record<GameId, string[]> = {
   genshin: ['5', '4'],
   starrail: ['5', '4'],
@@ -89,6 +96,149 @@ const FRAMELESS_TILES: Record<GameId, boolean> = {
   brawlstars: false,
   clashroyale: true,
 };
+
+type SortKey = keyof typeof COLLECTION_TEXT.page.sort.options;
+
+// Where the Release sort reads from - only games whose roster records a
+// release. Genshin's is an ISO date string and Brawl Stars' a year number;
+// both order correctly compared as-is. Star Rail and Clash Royale have no
+// release data, so they don't get the option.
+const RELEASE_ATTRIBUTE: Partial<Record<GameId, string>> = {
+  genshin: 'release_date',
+  brawlstars: 'release_year',
+};
+
+// Whether each sort's default order runs high-to-low, which picks the order
+// button's arrow. Every visit and every newly picked option starts here.
+const SORT_DEFAULT_DESCENDING: Record<SortKey, boolean> = {
+  rarity: true,
+  name: false,
+  date: true,
+  copies: true,
+  release: true,
+};
+
+// The options this game offers: Copies only where copies exist (Genshin
+// constellations, Star Rail eidolons), Release only where the data does.
+function sortOptions(game: GameId): SortKey[] {
+  const options: SortKey[] = ['rarity', 'name', 'date'];
+  if (COLLECTION_COPIES[game]) options.push('copies');
+  if (RELEASE_ATTRIBUTE[game]) options.push('release');
+  return options;
+}
+
+function sortOptionLabel(game: GameId, key: SortKey): string {
+  const text = COLLECTION_TEXT.page.sort;
+  return key === 'release' && game === 'brawlstars' ? text.releaseYearOption : text.options[key];
+}
+
+function compareValues(a: string | number, b: string | number): number {
+  return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b));
+}
+
+function sortItems(
+  items: GridItem[],
+  game: GameId,
+  sort: SortKey,
+  descending: boolean,
+  collection: Map<string, CollectionEntry>,
+): GridItem[] {
+  const rarityOrder = RARITY_ORDER[game];
+  const rarityRank = (item: GridItem) => {
+    const rank = rarityOrder.indexOf(String(item.attributes.rarity));
+    return rank === -1 ? rarityOrder.length : rank;
+  };
+  // Ties always fall back to higher rarity, then name A to Z, whichever way
+  // the chosen order runs.
+  const tieBreak = (a: GridItem, b: GridItem) =>
+    rarityRank(a) - rarityRank(b) || a.displayName.localeCompare(b.displayName);
+  const releaseAttribute = RELEASE_ATTRIBUTE[game];
+
+  const sortValue = (item: GridItem): string | number | undefined => {
+    switch (sort) {
+      case 'rarity':
+        return -rarityRank(item);
+      case 'name':
+        return item.displayName;
+      case 'date':
+        return collection.get(item.id)?.collectedDates[0];
+      case 'copies':
+        return collection.get(item.id)?.timesCollected;
+      case 'release': {
+        const value = releaseAttribute ? item.attributes[releaseAttribute] : undefined;
+        return typeof value === 'string' || typeof value === 'number' ? value : undefined;
+      }
+    }
+  };
+
+  const sign = descending ? -1 : 1;
+  return [...items].sort((a, b) => {
+    const valueA = sortValue(a);
+    const valueB = sortValue(b);
+    // No value (not collected yet, or no release recorded) always sorts
+    // last, so flipping the order never puts the empty slots first.
+    if (valueA === undefined || valueB === undefined) {
+      if (valueA !== valueB) return valueA === undefined ? 1 : -1;
+      return tieBreak(a, b);
+    }
+    return sign * compareValues(valueA, valueB) || tieBreak(a, b);
+  });
+}
+
+// Every duplicate past max copies, summed per surplus item across the whole
+// roster (Masterless Stella Fortuna / Starglitter for Genshin, Undying
+// Starlight for Star Rail, plus the Traveler/Trailblazer easter eggs) - the
+// collection-wide version of each detail modal's "Spare copies" row, using
+// the same per-character count. Empty for games without copies.
+function spareCopyTotals(
+  game: GameId,
+  roster: GridItem[],
+  collection: Map<string, CollectionEntry>,
+): (CopyItem & { count: number })[] {
+  const copies = COLLECTION_COPIES[game];
+  const copyItems = COLLECTION_COPY_ITEMS[game];
+  if (!copies || !copyItems) return [];
+  const totals = new Map<string, CopyItem & { count: number }>();
+  for (const item of roster) {
+    const entry = collection.get(item.id);
+    if (!entry || copies.excludedItemIds.has(item.id)) continue;
+    const extra = entry.timesCollected - (copies.max + 1);
+    const surplus = extra > 0 ? copyItems.surplus(item) : null;
+    if (!surplus) continue;
+    const total = totals.get(surplus.name) ?? { ...surplus, count: 0 };
+    total.count += extra;
+    totals.set(surplus.name, total);
+  }
+  return [...totals.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+const ICON_PROPS = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
+
+// High-to-low: arrow down beside bars that get shorter.
+function SortDescendingIcon({ className }: { className: string }) {
+  return (
+    <svg className={className} {...ICON_PROPS}>
+      <path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 11h6M13 16h3" />
+    </svg>
+  );
+}
+
+// Low-to-high: arrow up beside bars that get longer.
+function SortAscendingIcon({ className }: { className: string }) {
+  return (
+    <svg className={className} {...ICON_PROPS}>
+      <path d="M7 20V4M3 8l4-4 4 4M13 6h3M13 11h6M13 16h8" />
+    </svg>
+  );
+}
 
 // One-line tile name. A name that doesn't fit fades out at the right edge,
 // and scrolls to its end and back while `scrolling` - keeps every tile the
@@ -369,6 +519,9 @@ export default function CollectionPage() {
   const [collection, setCollection] = useState<Map<string, CollectionEntry> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
+  // Not persisted: every visit starts on Rarity, highest first.
+  const [sort, setSort] = useState<SortKey>('rarity');
+  const [orderFlipped, setOrderFlipped] = useState(false);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -408,16 +561,23 @@ export default function CollectionPage() {
   const gameConfig = GAMES[validGame];
   const text = COLLECTION_TEXT.page;
   const openItem = openItemId ? roster?.find((item) => item.id === openItemId) : undefined;
-  const rarityOrder = RARITY_ORDER[validGame];
-  const rarityRank = (item: GridItem) => {
-    const rank = rarityOrder.indexOf(String(item.attributes.rarity));
-    return rank === -1 ? rarityOrder.length : rank;
-  };
+  const availableSorts = sortOptions(validGame);
+  // Guards against a sort the current game doesn't offer (e.g. Release,
+  // picked on Genshin, after navigating to Star Rail's collection).
+  const activeSort = availableSorts.includes(sort) ? sort : 'rarity';
+  const descending = orderFlipped !== SORT_DEFAULT_DESCENDING[activeSort];
+  const [defaultOrderLabel, flippedOrderLabel] = text.sort.orders[activeSort];
+  const orderLabel = orderFlipped ? flippedOrderLabel : defaultOrderLabel;
+  const otherOrderLabel = orderFlipped ? defaultOrderLabel : flippedOrderLabel;
 
-  const sorted = roster
-    ? [...roster].sort((a, b) => rarityRank(a) - rarityRank(b) || a.displayName.localeCompare(b.displayName))
-    : [];
+  const sorted = roster && collection ? sortItems(roster, validGame, activeSort, descending, collection) : [];
   const collectedCount = collection ? sorted.filter((item) => collection.has(item.id)).length : 0;
+  const spareCopies = roster && collection ? spareCopyTotals(validGame, roster, collection) : [];
+  const filterCounts: Record<Filter, number> = {
+    all: sorted.length,
+    collected: collectedCount,
+    missing: sorted.length - collectedCount,
+  };
   const visible = sorted.filter((item) => {
     if (filter === 'all' || !collection) return true;
     return filter === 'collected' ? collection.has(item.id) : !collection.has(item.id);
@@ -468,24 +628,103 @@ export default function CollectionPage() {
                 style={{ width: `${sorted.length ? (100 * collectedCount) / sorted.length : 0}%` }}
               />
             </div>
+            {spareCopies.length > 0 && (
+              <div className="flex justify-end mt-0.5 text-sm">
+                <span
+                  aria-label={text.spareCopiesLabel}
+                  role="group"
+                  className="flex flex-wrap justify-end items-center gap-x-3 gap-y-1"
+                >
+                  {spareCopies.map((spare) => (
+                    <span
+                      key={spare.name}
+                      title={spare.name}
+                      className="inline-flex items-center gap-1 font-semibold tabular-nums"
+                    >
+                      <img src={spare.src} alt={spare.name} className="w-5 h-5 object-contain" />
+                      &times;{spare.count}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-1 p-1 rounded-full bg-gray-200 dark:bg-gray-800 text-sm font-medium">
-            {(['all', 'collected', 'missing'] as const).map((option) => (
+          {/* Toolbar, lined up with the grid's edges on wider screens. Below
+              sm each switch segment stacks its count over its label and the
+              sort control takes its own full-width row. */}
+          <div className="w-full max-w-4xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex gap-1 p-1 rounded-2xl sm:rounded-full bg-gray-200 dark:bg-gray-800 font-medium">
+              {(['all', 'collected', 'missing'] as const).map((option) => {
+                const active = filter === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setFilter(option)}
+                    aria-pressed={active}
+                    className={`flex-1 sm:flex-none flex flex-col sm:flex-row items-center gap-px sm:gap-1.5 px-1 py-1 sm:pl-3 sm:pr-2 rounded-xl sm:rounded-full transition cursor-pointer ${
+                      active
+                        ? 'bg-white dark:bg-gray-900 shadow-sm text-gray-900 dark:text-gray-100'
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+                    }`}
+                  >
+                    <span className="text-xs sm:text-sm whitespace-nowrap">{text.filters[option]}</span>
+                    <span
+                      className={`order-first sm:order-last tabular-nums text-base font-bold sm:text-xs sm:font-semibold sm:px-1.5 sm:rounded-full ${
+                        active
+                          ? 'text-indigo-700 dark:text-indigo-300 sm:bg-indigo-50 dark:sm:bg-indigo-500/20'
+                          : 'text-gray-700 dark:text-gray-300 sm:bg-black/5 dark:sm:bg-white/10'
+                      }`}
+                    >
+                      {filterCounts[option]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-stretch h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
+              <div className="relative flex-1 sm:flex-none flex items-center">
+                <svg
+                  className="absolute left-3 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none"
+                  {...ICON_PROPS}
+                >
+                  <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
+                </svg>
+                <select
+                  aria-label={text.sort.label}
+                  value={activeSort}
+                  onChange={(e) => {
+                    setSort(e.target.value as SortKey);
+                    setOrderFlipped(false);
+                  }}
+                  className="w-full sm:w-auto h-full appearance-none bg-transparent pl-9 pr-8 text-sm font-semibold text-gray-900 dark:text-gray-100 dark:scheme-dark cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
+                >
+                  {availableSorts.map((option) => (
+                    <option key={option} value={option}>
+                      {sortOptionLabel(validGame, option)}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="absolute right-2.5 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none"
+                  {...ICON_PROPS}
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+              <span aria-hidden="true" className="w-px my-1.5 bg-gray-200 dark:bg-gray-700" />
               <button
-                key={option}
                 type="button"
-                onClick={() => setFilter(option)}
-                aria-pressed={filter === option}
-                className={`px-3 py-1 rounded-full transition cursor-pointer ${
-                  filter === option
-                    ? 'bg-white dark:bg-gray-900 shadow-sm text-gray-900 dark:text-gray-100'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
-                }`}
+                onClick={() => setOrderFlipped((flipped) => !flipped)}
+                aria-label={text.sort.orderButton(orderLabel, otherOrderLabel)}
+                title={orderLabel}
+                className="w-11 sm:w-10 flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
               >
-                {text.filters[option]}
+                {descending ? <SortDescendingIcon className="w-4 h-4" /> : <SortAscendingIcon className="w-4 h-4" />}
               </button>
-            ))}
+            </div>
           </div>
 
           <div className="w-full max-w-4xl grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
