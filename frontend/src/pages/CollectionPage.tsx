@@ -17,6 +17,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorState from '../components/ErrorState';
 import HelpButton from '../components/HelpButton';
 import HelpModal from '../components/HelpModal';
+import SelectMenu from '../components/SelectMenu';
 import NotFoundPage from './NotFoundPage';
 
 // Each game's rarities, highest first - what the Rarity sort (and every
@@ -684,43 +685,32 @@ export default function CollectionPage() {
               })}
             </div>
 
-            <div className="flex items-stretch h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
-              <div className="relative flex-1 sm:flex-none flex items-center">
-                <svg
-                  className="absolute left-3 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none"
-                  {...ICON_PROPS}
-                >
-                  <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
-                </svg>
-                <select
-                  aria-label={text.sort.label}
-                  value={activeSort}
-                  onChange={(e) => {
-                    setSort(e.target.value as SortKey);
-                    setOrderFlipped(false);
-                  }}
-                  className="w-full sm:w-auto h-full appearance-none bg-transparent pl-9 pr-8 text-sm font-semibold text-gray-900 dark:text-gray-100 dark:scheme-dark cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
-                >
-                  {availableSorts.map((option) => (
-                    <option key={option} value={option}>
-                      {sortOptionLabel(validGame, option)}
-                    </option>
-                  ))}
-                </select>
-                <svg
-                  className="absolute right-2.5 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none"
-                  {...ICON_PROPS}
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </div>
+            {/* No overflow-hidden here: the sort menu opens below this pill,
+                so each half rounds its own outer corners instead. */}
+            <div className="flex items-stretch h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+              <SelectMenu
+                label={text.sort.label}
+                value={activeSort}
+                options={availableSorts.map((option) => ({ value: option, label: sortOptionLabel(validGame, option) }))}
+                onChange={(option) => {
+                  setSort(option);
+                  setOrderFlipped(false);
+                }}
+                icon={
+                  <svg className="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-400" {...ICON_PROPS}>
+                    <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
+                  </svg>
+                }
+                className="flex-1 sm:flex-none sm:w-48"
+                buttonClassName="pl-3 pr-2.5 rounded-l-full text-sm font-semibold text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
+              />
               <span aria-hidden="true" className="w-px my-1.5 bg-gray-200 dark:bg-gray-700" />
               <button
                 type="button"
                 onClick={() => setOrderFlipped((flipped) => !flipped)}
                 aria-label={text.sort.orderButton(orderLabel, otherOrderLabel)}
                 title={orderLabel}
-                className="w-11 sm:w-10 flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
+                className="w-11 sm:w-10 flex items-center justify-center rounded-r-full text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
               >
                 {descending ? <SortDescendingIcon className="w-4 h-4" /> : <SortAscendingIcon className="w-4 h-4" />}
               </button>
