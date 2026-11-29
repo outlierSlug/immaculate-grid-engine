@@ -162,6 +162,9 @@ export const COLLECTION_TEXT = {
       },
       // Brawl Stars only records a release year, so its option says so.
       releaseYearOption: 'Release year',
+      // The Copies option takes each game's own name for copies
+      // ("Constellations", "Eidolons") - see COLLECTION_COPIES' labels.
+      copiesOption: (copyLabel: string) => `${copyLabel}s`,
       // [default order, flipped order] per option. The order button shows
       // only an arrow; these are its tooltip and accessible name.
       orders: {

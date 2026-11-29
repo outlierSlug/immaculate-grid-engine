@@ -130,7 +130,10 @@ function sortOptions(game: GameId): SortKey[] {
 
 function sortOptionLabel(game: GameId, key: SortKey): string {
   const text = COLLECTION_TEXT.page.sort;
-  return key === 'release' && game === 'brawlstars' ? text.releaseYearOption : text.options[key];
+  const copies = COLLECTION_COPIES[game];
+  if (key === 'copies' && copies) return text.copiesOption(copies.label);
+  if (key === 'release' && game === 'brawlstars') return text.releaseYearOption;
+  return text.options[key];
 }
 
 function compareValues(a: string | number, b: string | number): number {
