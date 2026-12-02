@@ -2,7 +2,7 @@
 
 A companion to `docs/ARCHITECTURE.md`, which is comprehensive but long. This is the short version: what the system is, how its pieces fit together, and what to know before changing it. Read this first; go to `ARCHITECTURE.md` for the exhaustive version of any section.
 
-**Stats**: ~4,600 lines of backend Java (83 files), ~10,600 lines of frontend TypeScript (72 files, 41 components). Four games live: Genshin Impact, Honkai: Star Rail, Brawl Stars, Clash Royale.
+**Stats**: ~4,600 lines of backend Java (83 files), ~11,300 lines of frontend TypeScript (73 files, 43 components). Four games live: Genshin Impact, Honkai: Star Rail, Brawl Stars, Clash Royale.
 
 ## What it is
 
@@ -53,7 +53,7 @@ The **character collection** is also derived live, in `UserCollectionService`: e
 
 ## Frontend structure
 
-10 pages, 41 components, 3 custom hooks — most state lives in the hook that owns it, not global stores. [`usePuzzleGuesses`](frontend/src/hooks/usePuzzleGuesses.ts) is the load-bearing one: owns grid-filling/guess state for both Daily and Unlimited, with an optional `persistKey` for localStorage persistence and cross-tab sync via the `storage` event. `config/games.ts` is the single source of truth for anything game-specific on the frontend (hero art, logo, accent color, avatar shape/sizing) — adding a game to this object is most of what's needed for it to become fully routable (`/:game` is a generic route param, not hardcoded per game). `CategoryChip.tsx` is the other per-game-modularized file (icons/tooltips/colors), deliberately keyed by `(game, label)` so two games reusing the same label text (e.g. both Brawl Stars and Clash Royale have "Common"/"Rare") never leak into each other.
+9 pages, 43 components, 3 custom hooks — most state lives in the hook that owns it, not global stores. [`usePuzzleGuesses`](frontend/src/hooks/usePuzzleGuesses.ts) is the load-bearing one: owns grid-filling/guess state for both Daily and Unlimited, with an optional `persistKey` for localStorage persistence and cross-tab sync via the `storage` event. `config/games.ts` is the single source of truth for anything game-specific on the frontend (hero art, logo, accent color, avatar shape/sizing) — adding a game to this object is most of what's needed for it to become fully routable (`/:game` is a generic route param, not hardcoded per game). `CategoryChip.tsx` is the other per-game-modularized file (icons/tooltips/colors), deliberately keyed by `(game, label)` so two games reusing the same label text (e.g. both Brawl Stars and Clash Royale have "Common"/"Rare") never leak into each other.
 
 ## Admin tooling
 
@@ -61,7 +61,7 @@ The **character collection** is also derived live, in `UserCollectionService`: e
 
 ## Deployment
 
-Cloudflare Pages (frontend) + Render, Docker runtime (backend) + Neon (DB). Fully env-var driven — `render.yaml` declares required keys (`sync: false`, real values live only in Render's dashboard), nothing secret is committed. Backend needs `runtime: docker` because Render has no native Java/Maven runtime; `backend/Dockerfile` governs the actual build/start commands.
+Cloudflare Workers (frontend, static assets) + Render, Docker runtime (backend) + Neon (DB). Pushing to `main` auto-deploys both; roster changes also need `backend/load-prod-data.ps1` run once against Neon. Fully env-var driven — `render.yaml` declares required keys (`sync: false`, real values live only in Render's dashboard), nothing secret is committed. Backend needs `runtime: docker` because Render has no native Java/Maven runtime; `backend/Dockerfile` governs the actual build/start commands.
 
 ## Things worth knowing before scaling or auditing further
 
