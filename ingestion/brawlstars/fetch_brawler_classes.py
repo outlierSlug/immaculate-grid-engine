@@ -28,7 +28,8 @@ from pathlib import Path
 
 import requests
 
-RAW_PATH = Path(__file__).parent / "raw" / "brawlstars_brawlers_raw.json"
+from raw_roster import load_raw_records
+
 OUTPUT_PATH = Path(__file__).parent / "raw" / "brawler_classes_wiki.json"
 
 API = "https://brawlstars.fandom.com/api.php"
@@ -90,8 +91,7 @@ def class_from_wikitext(wikitext: str | None) -> str | None:
 
 
 def main():
-    raw_records = json.loads(RAW_PATH.read_text(encoding="utf-8"))
-    names = [r["name"] for r in raw_records]
+    names = [r["name"] for r in load_raw_records()]
 
     wikitext: dict[str, str | None] = {}
     for i in range(0, len(names), BATCH_SIZE):

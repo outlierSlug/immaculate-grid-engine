@@ -1,5 +1,18 @@
 [
   {
+    "id": "brawlstars:thunder frogs",
+    "game_id": "brawlstars",
+    "display_name": "Thunder Frogs",
+    "image_url": "/brawlstars/icons/thunder-frogs.png",
+    "attributes": {
+      "rarity": "Legendary",
+      "brawler_class": "Artillery",
+      "traits": [],
+      "tags": [],
+      "release_year": 2026
+    }
+  },
+  {
     "id": "brawlstars:vince",
     "game_id": "brawlstars",
     "display_name": "Vince",

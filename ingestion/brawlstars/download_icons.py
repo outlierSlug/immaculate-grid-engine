@@ -11,7 +11,6 @@ downloaded file's name already matches what get_image_url() references,
 no separate id-mapping step.
 """
 import io
-import json
 import time
 from pathlib import Path
 
@@ -19,8 +18,7 @@ import requests
 from PIL import Image
 
 from normalize import ANNOUNCED_NOT_YET_PLAYABLE, slugify
-
-RAW_PATH = Path(__file__).parent / "raw" / "brawlstars_brawlers_raw.json"
+from raw_roster import load_raw_records
 OUTPUT_DIR = Path(__file__).parent / "output" / "icons"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -51,10 +49,9 @@ def targets() -> list[tuple[str, str]]:
     """(output filename stem, Brawlify image URL) for every brawler
     normalize.py keeps - unreleased or announced-only ones aren't real puzzle
     answers yet."""
-    raw_records = json.loads(RAW_PATH.read_text())
     return [
         (slugify(r["name"]), r["imageUrl"])
-        for r in raw_records
+        for r in load_raw_records()
         if r.get("released", False) and r["name"] not in ANNOUNCED_NOT_YET_PLAYABLE
     ]
 

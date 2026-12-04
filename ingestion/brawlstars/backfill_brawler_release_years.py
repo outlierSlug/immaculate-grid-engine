@@ -140,4 +140,6 @@ KNOWN_RELEASE_YEARS: dict[str, int] = {
     "Wendy": 2026,
     "Cosmo": 2026,
     "Vince": 2026,
+    # Paid early access from 2026-11-19, free to unlock from 2026-12-03.
+    "Thunder Frogs": 2026,
 }

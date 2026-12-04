@@ -579,16 +579,20 @@ Archive, stats and collections.
       on 2026-11-02, after puzzles with the misspelled label left the
       30-day Archive.
 
-**Brawl Stars** (108 brawlers, current through Vince)
+**Brawl Stars** (109 brawlers, current through Thunder Frogs)
 - [x] Add Vince: shipped 2026-11-03, the day he became free. Mythic,
       Damage Dealer, release year 2026, new "Caterpillar" trait. Brawlify
       already had his icon, so no wiki fallback was needed.
-- [ ] Upcoming: Thunder Frogs (Legendary Artillery, the 109th brawler).
-      Reportedly released 2026-11-19 through a New Brawler event, but
-      BrawlAPI still stopped at Vince on 2026-11-26, so a plain pipeline
-      run won't pick them up yet. The wiki's `Thunder_Frogs1-pfp.png`
-      exists if Brawlify lags. Before adding: confirm the release-year
-      call (event unlock vs. free to all) and their tags.
+- [x] Add Thunder Frogs: shipped 2026-12-04, the day after their free
+      release on 12-03 (paid early access from 11-19). Legendary, Artillery, release year
+      2026, no trait, no tags. BrawlAPI still didn't list them, so they come
+      from a hand-written record in `raw_roster.py`'s
+      `API_LAGGING_BRAWLERS`; Brawlify already had their icon.
+- [ ] Delete Thunder Frogs' `API_LAGGING_BRAWLERS` entry once BrawlAPI
+      lists them (the entry is ignored from then on, so this is cleanup).
+- [ ] Upcoming: Rey (Mythic Marksman) and Ruby (Mythic Damage Dealer),
+      December 2026, one of them free to pick during Brawlidays. Brawlify's
+      CDN already serves an unannounced icon at 16000112.
 - [x] Swapped Cosmo's wiki-fallback icon for Brawlify's on 2026-11-26.
       `WIKI_FALLBACK_URLS` is empty again.
 - [ ] Re-check skin tags against the wiki's skin galleries each pass:

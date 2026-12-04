@@ -10,9 +10,9 @@ from backfill_brawler_classes import KNOWN_CLASSES
 from backfill_brawler_release_years import KNOWN_RELEASE_YEARS
 from backfill_brawler_tags import KNOWN_TAGS
 from backfill_brawler_traits import KNOWN_TRAITS
+from raw_roster import load_raw_records
 from schema import validate_entities
 
-RAW_PATH = Path(__file__).parent / "raw" / "brawlstars_brawlers_raw.json"
 OUTPUT_PATH = Path(__file__).parent / "output" / "brawlstars_entities.json"
 
 # BrawlAPI's own raw["released"] flips true as soon as a brawler is
@@ -27,7 +27,9 @@ OUTPUT_PATH = Path(__file__).parent / "output" / "brawlstars_entities.json"
 # backfill_brawler_release_years.py): obtainable for free, not just paid
 # early access - Cosmo came off this list 2026-10-01, the day he reached the
 # Brawler Blast, not 2026-09-10 when his paid packs went on sale. Vince came
-# off it 2026-11-03. Empty until the next brawler is announced.
+# off it 2026-11-03. Thunder Frogs (paid early access from 2026-11-19) came
+# off it for their free release at midnight 2026-12-03. Empty until the
+# next brawler is announced.
 ANNOUNCED_NOT_YET_PLAYABLE: set[str] = set()
 
 
@@ -85,7 +87,7 @@ def map_brawler(raw: dict) -> dict | None:
 
 
 def main():
-    raw_records = json.loads(RAW_PATH.read_text())
+    raw_records = load_raw_records()
     mapped = [map_brawler(r) for r in raw_records]
     mapped = [m for m in mapped if m is not None]  # drop unreleased brawlers
 
