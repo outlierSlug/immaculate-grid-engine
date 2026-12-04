@@ -60,16 +60,17 @@ const RARITY_TILE_CLASS: Record<GameId, Record<string, string>> = {
 };
 
 // Which attributes' icons sit in a tile's top corners - the element on
-// Genshin/Star Rail cards (as in the in-game Character Archive), the class
-// for Brawl Stars. The element icon is also what tells Genshin's Traveler
-// variants apart (they share art), and it does the same job for Star Rail's
-// Trailblazer and March 7th forms, since each of their paths comes with its
-// own element - so no path icon is needed. Clash Royale's card art stands on
-// its own, so it gets none.
+// Genshin/Star Rail cards (as in the in-game Character Archive). The element
+// icon is also what tells Genshin's Traveler variants apart (they share
+// art), and it does the same job for Star Rail's Trailblazer and March 7th
+// forms, since each of their paths comes with its own element - so no path
+// icon is needed. Brawl Stars portraits and Clash Royale card art stand on
+// their own, so they get none (Brawl Stars showed its class until
+// 2026-12-04, dropped for a cleaner tile).
 const CORNER_ATTRIBUTES: Record<GameId, { left?: string; right?: string }> = {
   genshin: { left: 'element' },
   starrail: { left: 'element' },
-  brawlstars: { left: 'brawler_class' },
+  brawlstars: {},
   clashroyale: {},
 };
 
