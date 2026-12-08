@@ -117,6 +117,7 @@ Targets Ground Only
 Bandit
 Barbarian Barrel
 Barbarian Hut
+Barbarian King
 Barbarians
 Battle Healer
 Berserker

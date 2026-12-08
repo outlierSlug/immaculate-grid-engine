@@ -562,6 +562,10 @@ Every addition ships the same way: run that game's pipeline, push, then run
 Archive, stats and collections.
 
 **Genshin Impact** (136 entities, current through Version 7.2)
+- [ ] Upcoming: Version 7.3 (expected 2026-12-16): Anastasya (5-star
+      Cryo bow, the Cryo Archon) and Danica (5-star Electro claymore). Not
+      in Dimbreath's data yet on 2026-12-07; 7.2's release client appeared
+      two days before launch.
 - [x] Version 7.2: Mitya (5-star Electro catalyst) and Valeriy (4-star
       Electro sword), both Snezhnaya. Prepared 2026-11-02 from the
       release client, re-checked against the launch build and shipped
@@ -600,7 +604,15 @@ Archive, stats and collections.
       (37 with a Legendary skin after adding Kit, 9 with a Hypercharge
       skin).
 
-**Clash Royale** (187 entities from 123 cards)
+**Clash Royale** (188 entities from 124 cards)
+- [x] Barbarian King added 2026-12-07, his release day (Champion, 7
+      elixir, Targets Ground Only: his ability also hits air, but abilities
+      don't count, same as the other Champions). Stand-in icon: the wiki's
+      card art on the shared official Champion frame, glow removed.
+- [ ] Swap Barbarian King's stand-in once Supercell's CDN serves his
+      `medium` icon (404 on 2026-12-07). Steps are in `download_icons.py`.
+- [ ] Upcoming: Evo Archer Queen (Season 90). Not in the API yet on
+      2026-12-07: Archer Queen has no `evolutionMedium` icon key.
 - [x] Evo Giant added 2026-11-07 (Targets Buildings, confirmed in game),
       with a stand-in icon: the fan kit's card art in a real rare-evo
       frame.

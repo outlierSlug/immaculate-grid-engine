@@ -36,13 +36,19 @@ REQUEST_DELAY_SECONDS = 0.2
 # delete the stand-in from output/icons/, re-run this script, and copy the
 # result to frontend/public/clashroyale/icons/.
 #
-# Current stand-ins: none. Past ones were the card's in-game art (the
-# wiki's <Card>CardEvolution.png, identical to the fan kit's copy) placed
-# in a real same-rarity frame: the banner, border and gem are the pixels
-# shared by that rarity's official icons of the same form, the art's scale
-# and offset fitted against existing cards' own wiki art, then overscanned
-# 10% to hide the in-game card's pink glow. Used for Evo Electro Giant and
-# Hero Electro Wizard (2026-10-06 to 10-27) and Evo Giant and Evo Mirror
+# Current stand-ins: barbarian-king.png (Barbarian King, since 2026-12-07).
+# It's the wiki's BarbarianKingCard.png fitted onto the frame every
+# official Champion icon shares, with that frame's exact pixels and alpha
+# laid over it so the wiki card's yellow glow is cut away. The same recipe
+# rebuilt Archer Queen from her wiki card almost exactly.
+#
+# Past stand-ins were the card's in-game art (the wiki's
+# <Card>CardEvolution.png, identical to the fan kit's copy) placed in a
+# real same-rarity frame: the banner, border and gem are the pixels shared
+# by that rarity's official icons of the same form, the art's scale and
+# offset fitted against existing cards' own wiki art, then overscanned 10%
+# to hide the in-game card's pink glow. Used for Evo Electro Giant and Hero
+# Electro Wizard (2026-10-06 to 10-27) and Evo Giant and Evo Mirror
 # (2026-11-07/10 to 11-26).
 
 # (icon_urls key, filename suffix) - mirrors normalize.py's map_card() form
