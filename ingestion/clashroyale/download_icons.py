@@ -36,13 +36,18 @@ REQUEST_DELAY_SECONDS = 0.2
 # delete the stand-in from output/icons/, re-run this script, and copy the
 # result to frontend/public/clashroyale/icons/.
 #
-# Current stand-ins: barbarian-king.png (Barbarian King, since 2026-12-07).
-# It's the wiki's BarbarianKingCard.png fitted onto the frame every
-# official Champion icon shares, with that frame's exact pixels and alpha
-# laid over it so the wiki card's yellow glow is cut away. The same recipe
-# rebuilt Archer Queen from her wiki card almost exactly.
+# Current stand-ins: archer-queen-evo.png (Evo Archer Queen, since
+# 2026-12-11). The first evolved Champion, so no official icon shares her
+# frame: it's the wiki's ArcherQueenCardEvolution.png (Champion frame
+# shape, evo tint, pink glow) fitted to the official Champion silhouette
+# and cut to it, with the outer 7px border repainted from Archer Queen's
+# own icon, where the glow had bled over the gray-blue edge.
 #
-# Past stand-ins were the card's in-game art (the wiki's
+# Barbarian King had a stand-in from 2026-12-07 to 12-11: his wiki card on
+# the frame every official Champion icon shares, glow cut away (the same
+# recipe rebuilt Archer Queen from her wiki card almost exactly).
+#
+# Earlier stand-ins were the card's in-game art (the wiki's
 # <Card>CardEvolution.png, identical to the fan kit's copy) placed in a
 # real same-rarity frame: the banner, border and gem are the pixels shared
 # by that rarity's official icons of the same form, the art's scale and

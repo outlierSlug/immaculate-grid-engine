@@ -604,15 +604,18 @@ Archive, stats and collections.
       (37 with a Legendary skin after adding Kit, 9 with a Hypercharge
       skin).
 
-**Clash Royale** (188 entities from 124 cards)
+**Clash Royale** (189 entities from 124 cards)
 - [x] Barbarian King added 2026-12-07, his release day (Champion, 7
       elixir, Targets Ground Only: his ability also hits air, but abilities
-      don't count, same as the other Champions). Stand-in icon: the wiki's
-      card art on the shared official Champion frame, glow removed.
-- [ ] Swap Barbarian King's stand-in once Supercell's CDN serves his
-      `medium` icon (404 on 2026-12-07). Steps are in `download_icons.py`.
-- [ ] Upcoming: Evo Archer Queen (Season 90). Not in the API yet on
-      2026-12-07: Archer Queen has no `evolutionMedium` icon key.
+      don't count, same as the other Champions). Stand-in icon swapped for
+      Supercell's own on 2026-12-11.
+- [x] Evo Archer Queen added 2026-12-11 (released 12-07, the first
+      evolved Champion; Targets Air & Ground, as do her Sneaky Archers).
+      Stand-in icon: the wiki's evo card cut to the official Champion
+      silhouette, outer border repainted from Archer Queen's own icon.
+- [ ] Swap Evo Archer Queen's stand-in once Supercell's CDN serves her
+      `evolutionMedium` icon (404 on 2026-12-11). Steps are in
+      `download_icons.py`.
 - [x] Evo Giant added 2026-11-07 (Targets Buildings, confirmed in game),
       with a stand-in icon: the fan kit's card art in a real rare-evo
       frame.
